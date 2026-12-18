@@ -12,6 +12,9 @@ dependencies = ["demoparser2", "pandas"]
 [project.optional-dependencies]
 dev = ["pytest"]
 
+[project.scripts]
+coachcs = "coachcs.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

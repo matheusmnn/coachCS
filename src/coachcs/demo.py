@@ -12,28 +12,35 @@ class Demo:
     def __init__(self, parser: DemoParser, header: dict):
         self._parser = parser
         self._header = header
+        # Parsear a demo é caro; cada evento é parseado uma vez e reaproveitado.
+        self._event_cache: dict[str, pd.DataFrame] = {}
+        self._player_info: pd.DataFrame | None = None
 
     def header(self) -> dict:
         return self._header
 
     def events(self, name: str) -> pd.DataFrame:
-        try:
-            return self._parser.parse_event(name)
-        except (KeyboardInterrupt, SystemExit):
-            raise
-        except BaseException as e:  # DemoParser.Exception e PanicException do Rust
-            raise DemoParseError(f"falha ao ler o evento '{name}': {e}") from e
+        if name not in self._event_cache:
+            try:
+                self._event_cache[name] = self._parser.parse_event(name)
+            except (KeyboardInterrupt, SystemExit):
+                raise
+            except BaseException as e:  # DemoParser.Exception e PanicException do Rust
+                raise DemoParseError(f"falha ao ler o evento '{name}': {e}") from e
+        return self._event_cache[name]
 
     def all_deaths(self) -> pd.DataFrame:
         return self.events("player_death")
 
     def player_info(self) -> pd.DataFrame:
-        try:
-            return self._parser.parse_player_info()
-        except (KeyboardInterrupt, SystemExit):
-            raise
-        except BaseException as e:
-            raise DemoParseError(f"falha ao ler player_info: {e}") from e
+        if self._player_info is None:
+            try:
+                self._player_info = self._parser.parse_player_info()
+            except (KeyboardInterrupt, SystemExit):
+                raise
+            except BaseException as e:
+                raise DemoParseError(f"falha ao ler player_info: {e}") from e
+        return self._player_info
 
 
 def load_demo(path: str) -> Demo:
