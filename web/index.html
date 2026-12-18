@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>coachcs — dossiê de demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark">
+      COACH<b>CS</b>
+      <span class="sub">Dossiê de demo · CS2</span>
+    </div>
+    <div class="controls">
+      <div class="field">
+        <label for="demo">Demo</label>
+        <select id="demo"></select>
+      </div>
+      <div class="field">
+        <label for="player">Jogador</label>
+        <select id="player" disabled></select>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="status"><div class="big">Carregando demos…</div><div class="k">selecione uma demo e um jogador</div></div>
+  </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

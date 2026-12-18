@@ -38,6 +38,49 @@ def build_report(demo: Demo, who: str) -> PlayerReport:
     )
 
 
+def report_dict(report: PlayerReport) -> dict:
+    a, u, r, d, k = (
+        report.accuracy,
+        report.utility,
+        report.rates,
+        report.deaths,
+        report.kast,
+    )
+    return {
+        "player": {"name": report.player.name, "steamid": report.player.steamid},
+        "map_name": report.map_name,
+        "rating": float(report.rating),
+        "rating_label": "Rating 2.0 aproximado (não é o 3.0 oficial da HLTV)",
+        "accuracy": {
+            "kills": a.kills,
+            "deaths": a.deaths,
+            "kd": a.kd,
+            "headshots": a.headshots,
+            "hs_pct": a.hs_pct,
+        },
+        "rates": {
+            "rounds": r.rounds,
+            "adr": r.adr,
+            "kpr": r.kpr,
+            "dpr": r.dpr,
+            "survival_pct": r.survival_pct,
+            "multikills": {str(k_): v for k_, v in r.multikills.items()},
+        },
+        "kast": {"kast_pct": k.kast_pct, "assists": k.assists},
+        "deaths": {
+            "total": d.total,
+            "by_bucket": dict(d.by_bucket),
+            "grenade_round_numbers": list(d.grenade_round_numbers),
+        },
+        "utility": {
+            "thrown": dict(u.thrown),
+            "thrown_total": u.thrown_total,
+            "per_round": u.per_round,
+            "he_damage": u.he_damage,
+        },
+    }
+
+
 def render_text(report: PlayerReport) -> str:
     a = report.accuracy
     u = report.utility
