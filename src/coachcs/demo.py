@@ -1,0 +1,40 @@
+from __future__ import annotations
+
+import pandas as pd
+from demoparser2 import DemoParser
+
+from .errors import DemoParseError
+
+
+class Demo:
+    """Wrapper fino sobre o demoparser2. É a única parte que toca a API do parser."""
+
+    def __init__(self, parser: DemoParser, header: dict):
+        self._parser = parser
+        self._header = header
+
+    def header(self) -> dict:
+        return self._header
+
+    def events(self, name: str) -> pd.DataFrame:
+        try:
+            return self._parser.parse_event(name)
+        except (KeyboardInterrupt, SystemExit):
+            raise
+        except BaseException as e:  # DemoParser.Exception e PanicException do Rust
+            raise DemoParseError(f"falha ao ler o evento '{name}': {e}") from e
+
+    def all_deaths(self) -> pd.DataFrame:
+        return self.events("player_death")
+
+
+def load_demo(path: str) -> Demo:
+    parser = DemoParser(path)
+    # parse_header cedo para detectar arquivo inválido já no load.
+    try:
+        header = parser.parse_header()
+    except (KeyboardInterrupt, SystemExit):
+        raise
+    except BaseException as e:  # DemoParser.Exception e PanicException do Rust
+        raise DemoParseError(f"não consegui ler a demo '{path}': {e}") from e
+    return Demo(parser, header)

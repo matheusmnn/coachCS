@@ -26,3 +26,7 @@ demos/
 # Lixo de SO / editor
 .DS_Store
 Thumbs.db
+
+# Editable install
+*.egg-info/
+.pytest_cache/
