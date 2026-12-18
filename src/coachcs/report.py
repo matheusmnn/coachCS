@@ -7,7 +7,6 @@ from .metrics.accuracy import Accuracy, accuracy
 from .metrics.deaths import DeathsByCause, deaths_by_cause
 from .metrics.kast import Kast, kast
 from .metrics.rates import RoundRates, round_rates
-from .metrics.rating import player_rating
 from .metrics.utility import UtilityUsage, utility_usage
 from .roster import Player, resolve_player
 
@@ -21,7 +20,6 @@ class PlayerReport:
     utility: UtilityUsage
     rates: RoundRates
     kast: Kast
-    rating: float
 
 
 def build_report(demo: Demo, who: str) -> PlayerReport:
@@ -34,7 +32,6 @@ def build_report(demo: Demo, who: str) -> PlayerReport:
         utility=utility_usage(demo, player.steamid),
         rates=round_rates(demo, player.steamid),
         kast=kast(demo, player.steamid),
-        rating=player_rating(demo, player.steamid),
     )
 
 
@@ -49,8 +46,6 @@ def report_dict(report: PlayerReport) -> dict:
     return {
         "player": {"name": report.player.name, "steamid": report.player.steamid},
         "map_name": report.map_name,
-        "rating": float(report.rating),
-        "rating_label": "Rating 2.0 aproximado (não é o 3.0 oficial da HLTV)",
         "accuracy": {
             "kills": a.kills,
             "deaths": a.deaths,
@@ -92,7 +87,6 @@ def render_text(report: PlayerReport) -> str:
     lines = [
         f"Relatório — {report.player.name}  ({report.map_name}, {r.rounds} rounds)",
         "=" * 56,
-        f"Rating 2.0 (aproximado, não é o 3.0 oficial da HLTV): {report.rating:.2f}",
         "",
         "Fragging",
         f"  K-D: {a.kills}-{a.deaths}  (K/D {a.kd:.2f})",

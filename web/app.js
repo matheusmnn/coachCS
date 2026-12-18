@@ -57,7 +57,7 @@ async function loadPlayers() {
 }
 
 async function loadReport() {
-  statusMsg("Calculando métricas…", "crossfire, utility, economia, rating");
+  statusMsg("Calculando métricas…", "fragging, utility, mortes por causa");
   try {
     const rep = await j(`/api/report?demo=${encodeURIComponent(demoSel.value)}&player=${encodeURIComponent(playerSel.value)}`);
     render(rep);
@@ -87,10 +87,6 @@ function render(rep) {
 
   main.innerHTML = `
     <section class="hero">
-      <div class="rating-box">
-        <div class="rating-num">${n2(rep.rating)}</div>
-        <div class="rating-cap k">${esc(rep.rating_label)}</div>
-      </div>
       <div class="who">
         <div class="name">${esc(rep.player.name)}</div>
         <div class="meta">
