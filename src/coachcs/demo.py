@@ -27,6 +27,14 @@ class Demo:
     def all_deaths(self) -> pd.DataFrame:
         return self.events("player_death")
 
+    def player_info(self) -> pd.DataFrame:
+        try:
+            return self._parser.parse_player_info()
+        except (KeyboardInterrupt, SystemExit):
+            raise
+        except BaseException as e:
+            raise DemoParseError(f"falha ao ler player_info: {e}") from e
+
 
 def load_demo(path: str) -> Demo:
     parser = DemoParser(path)
