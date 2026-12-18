@@ -37,6 +37,8 @@ def round_rates(demo: Demo, who: str) -> RoundRates:
         mine_hurt["rnd"] = mine_hurt["tick"].map(
             lambda t: round_number_of_tick(rounds_list, int(t))
         )
+        # dano de warmup/entre-rounds (sem round) não conta pro ADR
+        mine_hurt = mine_hurt[mine_hurt["rnd"].notna()]
         grouped = mine_hurt.groupby(["rnd", "user_steamid"])["dmg_health"].sum()
         total_capped = float(grouped.clip(upper=100).sum())
     adr = total_capped / n

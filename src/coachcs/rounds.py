@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import bisect
 from dataclasses import dataclass
 
 from .demo import Demo
@@ -14,18 +15,22 @@ class Round:
 
 
 def live_rounds(demo: Demo) -> list[Round]:
-    """Rounds vivos a partir de `round_end`. Dedupe por tick e renumera
-    sequencialmente por ordem de tick (robusto a warmup/overtime/duplicatas)."""
+    """Rounds vivos: janela [freeze_end, round_end]. O início vem do
+    `round_freeze_end` imediatamente anterior a cada `round_end`, então
+    warmup e freeze-time ficam fora (viram round None). Renumera por ordem."""
     re = demo.events("round_end")
     re = re.dropna(subset=["tick"]).drop_duplicates(subset=["tick"]).sort_values("tick")
+    fz = demo.events("round_freeze_end")
+    freeze_ticks = sorted(int(t) for t in fz["tick"].dropna())
+
     rounds: list[Round] = []
-    prev_end = 0
     for i, (_, row) in enumerate(re.iterrows(), start=1):
         end = int(row["tick"])
+        idx = bisect.bisect_left(freeze_ticks, end) - 1
+        start = freeze_ticks[idx] if idx >= 0 else 0
         rounds.append(
-            Round(number=i, start_tick=prev_end, end_tick=end, winner=str(row["winner"]))
+            Round(number=i, start_tick=start, end_tick=end, winner=str(row["winner"]))
         )
-        prev_end = end
     return rounds
 
 
