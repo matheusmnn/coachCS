@@ -1,0 +1,28 @@
+# Docs de processo (design/specs) — não fazem parte do produto
+docs/superpowers/
+
+# Segredos / ambiente
+.env
+.env.*
+!.env.example
+
+# Dependências
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build / saída
+dist/
+build/
+.next/
+
+# Demos e dados parseados (pesados — nunca no repo)
+*.dem
+data/
+demos/
+
+# Lixo de SO / editor
+.DS_Store
+Thumbs.db
